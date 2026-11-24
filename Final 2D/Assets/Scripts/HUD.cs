@@ -7,6 +7,8 @@ public class HUD : MonoBehaviour
     [SerializeField] private Transform _checklistParent;
     [SerializeField] private ChecklistItemUI _checklistItemPrefab;
     // Add member variables for all of the Text you'll need to update.
+    [SerializeField] private TMP_Text _rarityText;
+    [SerializeField] private TMP_Text _timerText;
 
     private List<ChecklistItemUI> _checklistItems;
 
@@ -38,5 +40,7 @@ public class HUD : MonoBehaviour
     public void UpdateTimerText (float timeLeft)
     {
         // Update the timer text.
+
+        _timerText.text = timeLeft.ToString();
     }
 }

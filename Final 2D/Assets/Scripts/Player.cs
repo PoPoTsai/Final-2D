@@ -8,19 +8,72 @@ public class Player : MonoBehaviour
     [SerializeField] private GameController _gameController;
     // Add member variables to store references to this GameObject's 
     //      Rigidbody, Animator, and SpriteRenderer.
+    [SerializeField] private Collider2D _collider;
+    [SerializeField] private SpriteRenderer _spriteRenderer;
+    [SerializeField] private Rigidbody2D _rigidbody;
+    [SerializeField] private Animator _animator;
+
     [SerializeField] private float _speed;
     [SerializeField] private float _jump;
 
     private bool _facingLeft;
     private bool _isGrounded;
 
-    // ------------------------------------------------------------------------
-    // Add a built-in UNITY METHOD that runs EVERY FRAME.
-        // Detect input to move player left/right, jump, and kick
-        // Change character facing with SpriteRenderer.flipX value
-        // Set animation parameters 
+    private float _attackTime = 1.0f;
 
     // ------------------------------------------------------------------------
+    // Add a built-in UNITY METHOD that runs EVERY FRAME.
+    // Detect input to move player left/right, jump, and kick
+    // Change character facing with SpriteRenderer.flipX value
+    // Set animation parameters 
+
+    // ------------------------------------------------------------------------
+    private void Update()
+    {
+        // Detect input to move player left/right
+        _rigidbody.linearVelocity = new Vector2(
+            Input.GetAxis("Horizontal") * _speed,
+            _rigidbody.linearVelocity.y
+        );
+
+        // Detect input to jump
+        if ((Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow)) && _isGrounded)
+        {
+            _isGrounded = false;
+
+            _rigidbody.linearVelocity = new Vector2(
+                _rigidbody.linearVelocity.x,
+                _jump
+            );
+        }
+
+        _attackTime -= Time.deltaTime;
+        if (Input.GetKey(KeyCode.LeftShift) && _attackTime <= 0.0f)
+        {
+            Kick();
+        }
+
+        // Change character facing 
+        if (Input.GetAxis("Horizontal") < 0 && !_facingLeft)
+        {
+            _spriteRenderer.flipX = true;
+            _facingLeft = true;
+        }
+        else if (Input.GetAxis("Horizontal") > 0 && _facingLeft)
+        {
+            _spriteRenderer.flipX = false;
+            _facingLeft = false;
+        }
+
+
+
+        if (_rigidbody.linearVelocityY > 0)
+        {
+            _collider.enabled = false;
+        }
+        else { _collider.enabled = true; }
+    }
+
     private void Kick()
     {
         // Set animation parameter.
@@ -33,4 +86,13 @@ public class Player : MonoBehaviour
     // Use this to avoid allowing the Player to double jump- they should
     //      collide with an object with the Ground tag before being able to
     //      jump again.
+
+    private void OnCollisionEnter2D(Collision2D collision)
+    {
+        string tag = collision.gameObject.tag;
+        if (tag.Equals("Ground") || tag.Equals("Platform"))
+        {
+            _isGrounded = true;
+        }
+    }
 }
