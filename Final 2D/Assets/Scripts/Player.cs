@@ -48,7 +48,7 @@ public class Player : MonoBehaviour
         }
 
         _attackTime -= Time.deltaTime;
-        if (Input.GetKey(KeyCode.LeftShift) && _attackTime <= 0.0f)
+        if (Input.GetKeyDown(KeyCode.Space) && _attackTime <= 0.0f)
         {
             Kick();
         }
@@ -65,21 +65,25 @@ public class Player : MonoBehaviour
             _facingLeft = false;
         }
 
+        _animator.SetBool("walking", _rigidbody.linearVelocity.x != 0.0f);
 
-
-        if (_rigidbody.linearVelocityY > 0)
-        {
-            _collider.enabled = false;
-        }
-        else { _collider.enabled = true; }
+        _animator.SetBool("jumping", _rigidbody.linearVelocity.y != 0.0f);
     }
 
     private void Kick()
     {
-        // Set animation parameter.
+        _animator.SetTrigger("kick");
 
-        // Either activate left or right kick based on character facing
+        if (_facingLeft)
+        {
+            _kickLeft.SetActive(true);
+        }
+        else
+        {
+            _kickRight.SetActive(true);
+        }
     }
+
 
     // ------------------------------------------------------------------------
     // Use a built-in Unity method to detect COLLISION.
